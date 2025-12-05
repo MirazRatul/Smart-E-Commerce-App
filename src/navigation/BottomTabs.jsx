@@ -7,10 +7,12 @@ import { scale as s, vs } from "react-native-size-matters";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 
 const Tab = createBottomTabNavigator();
 
 export const Tabs = () => {
+  const { t } = useTranslation();
   return (
     <Tab.Navigator
       screenOptions={{
@@ -34,7 +36,7 @@ export const Tabs = () => {
           tabBarIcon: ({ color, size }) => {
             return <Ionicons name="home" size={size} color={color}/>;
           },
-          title: "Home",
+          title: t("Home"),
         }}
       />
       <Tab.Screen
@@ -42,7 +44,7 @@ export const Tabs = () => {
           tabBarIcon: ({ color, size }) => {
             return <Ionicons name="cart" size={size} color={color}/>;
           },
-          title: "Cart",
+          title: t("Cart"),
         }}
         name="cart"
         component={CartScreen}
@@ -52,6 +54,7 @@ export const Tabs = () => {
           tabBarIcon: ({ color, size }) => {
             return <Ionicons name="person" size={size} color={color}/>;
           },
+          title: t("Profile"),
         }}
         name="profile"
         component={ProfileScreen}

@@ -5,8 +5,18 @@ import AppText from "../../components/texts/AppText";
 import { AppColors } from "../../styles/colors";
 import { AntDesign, FontAwesome } from "@expo/vector-icons";
 import { IS_ANDROID } from "../../constant/constants";
+import { useTranslation } from "react-i18next";
 
-const CartItems = ({title, price, imageURL, qty, onDeletePress, onIncreasePress, onDecreasePress, onReduceItem}) => {
+const CartItems = ({
+  title,
+  price,
+  imageURL,
+  qty,
+  onDeletePress,
+  onIncreasePress,
+  onReduceItem,
+}) => {
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
       {/* Image Container */}
@@ -49,9 +59,14 @@ const CartItems = ({title, price, imageURL, qty, onDeletePress, onIncreasePress,
       {/* Delete Button Container */}
       <View style={styles.deleteContainer}>
         <Pressable onPress={onDeletePress} style={styles.deleteButton}>
-          <AntDesign name="delete" size={s(14)} color={AppColors.redColor} onPress={onDeletePress}/>
+          <AntDesign
+            name="delete"
+            size={s(14)}
+            color={AppColors.redColor}
+            onPress={onDeletePress}
+          />
           <AppText variant="medium" style={styles.deleteText}>
-            Delete
+            {t("Item_Delete")}
           </AppText>
         </Pressable>
       </View>

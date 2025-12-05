@@ -11,13 +11,15 @@ import { useNavigation } from "@react-navigation/native";
 import { useDispatch, useSelector } from "react-redux";
 import { addItemToCart, removeItemFromCart, removeProductFromCart } from "../../store/reducers/CartSlice";
 import { shippingFee, Taxes } from "../../constant/constants";
+import { useTranslation } from "react-i18next";
 
 const CartScreen = () => {
   const navigation = useNavigation();
   const { items } = useSelector((state) => state.cartSlice);
   const dispatch = useDispatch();
   const totalPriceOfItems = items.reduce((acc, item) => acc + item.sum, 0);
-  const finalAmount = totalPriceOfItems + shippingFee + Taxes
+  const finalAmount = totalPriceOfItems + shippingFee + Taxes;
+  const {t} = useTranslation();
 
   console.log(items);
 
@@ -39,7 +41,7 @@ const CartScreen = () => {
         />
         <TotalsView itemPrice={totalPriceOfItems} orderTotal={finalAmount} />
         <AppButton
-          title="continue"
+          title={t("Continue")}
           onPress={() => navigation.navigate("checkout")}
         />
       </View>) : (

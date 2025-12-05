@@ -7,19 +7,41 @@ import { sharedPaddingHorizontal } from "../../styles/SharedStyles";
 import { scale as s, vs } from "react-native-size-matters";
 import AppText from "../../components/texts/AppText";
 import { useNavigation } from "@react-navigation/native";
+import { SheetManager } from "react-native-actions-sheet";
+import LanguageBottomSheet from "../../components/language/LanguageBottomSheet";
+import { useTranslation } from "react-i18next";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { signOut } from "firebase/auth";
+import { auth } from "../../config/firebase";
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
+
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem("UserData");
+    await signOut(auth);
+    navigation.reset({
+      index: 0,
+      routes: [{ name: "AuthStack" }],
+    });
+  };
 
   return (
     <View style={styles.container}>
       <HomeHeader />
-      <AppText variant="medium" style={styles.welcomeText}>Hello, Miraz</AppText>
       <View style={{ paddingHorizontal: sharedPaddingHorizontal }}>
-        <ProfileSectionButton title="My Orders" onPress={() => navigation.navigate("MyOrders")}/>
-        <ProfileSectionButton title="Language" />
-        <ProfileSectionButton title="Logout" />
+        <ProfileSectionButton
+          title={t("My_Orders")}
+          onPress={() => navigation.navigate("MyOrders")}
+        />
+        <ProfileSectionButton
+          title={t("Language")}
+          onPress={() => SheetManager.show("LANG_SHEET")}
+        />
+        <ProfileSectionButton title={t("Logout")} onPress={handleLogout}/>
       </View>
+      <LanguageBottomSheet />
     </View>
   );
 };

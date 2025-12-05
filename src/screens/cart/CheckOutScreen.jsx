@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import React from "react";
+import React, { useEffect } from "react";
 import AppTextInputs from "../../components/inputs/AppTextInputs";
 import { AppColors } from "../../styles/colors";
 import {
@@ -15,39 +15,78 @@ import AppTextInputController from "../../components/inputs/AppTextInputControll
 import { useForm } from "react-hook-form";
 import * as yup from "yup";
 import { yupResolver } from "@hookform/resolvers/yup";
-
-const schema = yup.object({
-  fullName: yup
-    .string()
-    .required("Name is required")
-    .min(3, "Name must be at least 3 characters"),
-
-    phoneNumber: yup
-    .string()
-    .required("Phone number is required")
-    .matches(/^[0-9]+$/, "Must be only digits")
-    .min(11, "Phone number must be at least 11 digits")
-    .max(11, "Phone number cannot exceed more than 11 digits"),
-    
-
-    detailedAddress: yup
-    .string()
-    .required("Address is required")
-    .min(15, 'Please provide a detailed address with at least 15 characters')
-
-})
+import { useDispatch, useSelector } from "react-redux";
+import { shippingFee, Taxes } from "../../constant/constants";
+import { addDoc, collection, doc } from "firebase/firestore";
+import { showMessage } from "react-native-flash-message";
+import { db } from "../../config/firebase";
+import { emptyCart } from "../../store/reducers/CartSlice";
+import { useTranslation } from "react-i18next";
 
 const CheckOutScreen = () => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
+  
+  const schema = yup.object({
+    fullName: yup
+      .string()
+      .required(t("Validation_Name_Required"))
+      .min(3, t("Validation_Name_Min")),
 
+    phoneNumber: yup
+      .string()
+      .required(t("Validation_Phone_Required"))
+      .matches(/^[0-9]+$/, t("Validation_Phone_Digits"))
+      .min(11, t("Validation_Phone_Min"))
+      .max(11, t("Validation_Phone_Max")),
+
+    detailedAddress: yup
+      .string()
+      .required(t("Validation_Address_Required"))
+      .min(15, t("Validation_Address_Min")),
+  });
+  const { userData } = useSelector((state) => state.userSlice);
+  const { items } = useSelector((state) => state.cartSlice);
+  const totalProductSum = items.reduce((acc, item) => acc + item.sum, 0);
+  const totalPrice = totalProductSum + Taxes + shippingFee;
+  const dispatch = useDispatch();
 
   const { control, handleSubmit } = useForm({
-    resolver: yupResolver(schema)
+    resolver: yupResolver(schema),
   });
 
-  const saveOrder = (formData) => {
-    console.log(formData);
-  }
+  const saveOrder = async (formData) => {
+    try {
+      const body = {
+        ...formData,
+        items,
+        totalProductSum,
+        totalPrice,
+        createdAt: new Date(),
+      };
+
+      const userOrderRef = collection(doc(db, "users", userData.uid), "orders");
+      await addDoc(userOrderRef, body);
+
+      const ordersRef = collection(db, "orders");
+      await addDoc(ordersRef, body);
+
+      showMessage({ type: "success", message: t("Order_Placed_Successfully") });
+      dispatch(emptyCart());
+      navigation.goBack();
+    } catch (error) {
+      console.error("Error Saving Order: ", error);
+      showMessage({ type: "danger", message: t("Error_Happened") });
+    }
+  };
+
+  const UserData = () => {
+    console.log("User Data is: ", JSON.stringify(userData, null, 3));
+  };
+
+  useEffect(() => {
+    UserData();
+  });
 
   return (
     <View style={styles.container}>
@@ -58,16 +97,29 @@ const CheckOutScreen = () => {
         >
           <Ionicons name="arrow-back-outline" size={24} color="black" />
         </TouchableOpacity>
-        <AppText>Checkout</AppText>
+        <AppText>{t("Checkout")}</AppText>
       </View>
       <View style={styles.cardContainer}>
-        <AppTextInputController control={control} name={"fullName"} placeholder="Full Name" />
-        <AppTextInputController control={control} name={"phoneNumber"} keyboardType='numeric' placeholder="Phone Number" />
-        <AppTextInputController control={control} name={"detailedAddress"} placeholder="Detailed Address" />
+        <AppTextInputController
+          control={control}
+          name={"fullName"}
+          placeholder={t("Placeholder_Full_Name")}
+        />
+        <AppTextInputController
+          control={control}
+          name={"phoneNumber"}
+          keyboardType="numeric"
+          placeholder={t("Placeholder_Phone_Number")}
+        />
+        <AppTextInputController
+          control={control}
+          name={"detailedAddress"}
+          placeholder={t("Placeholder_Detailed_Address")}
+        />
       </View>
       <View style={styles.button}>
         <View style={styles.border} />
-        <AppButton title="continue" onPress={handleSubmit(saveOrder)} />
+        <AppButton title={t("Continue")} onPress={handleSubmit(saveOrder)} />
       </View>
     </View>
   );
@@ -98,7 +150,7 @@ const styles = StyleSheet.create({
     borderRadius: s(8),
     paddingHorizontal: s(4),
     paddingTop: s(15),
-    paddingBottom: vs(5)
+    paddingBottom: vs(5),
   },
   border: {
     height: 1,

@@ -1,9 +1,11 @@
 import { FlatList, StyleSheet, View } from "react-native";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import OrderItem from "./OrderItem";
-import { scale as s } from "react-native-size-matters";
+import { scale as s, vs } from "react-native-size-matters";
 import { AppColors } from "../../styles/colors";
-
+import { fetchUserOrders } from "../../config/dataServices";
+import { getDateFromFireStoreTimeStampObject } from "../../helpers/DateTimeHelper";
+import HomeHeader from "../../components/headers/HomeHeader";
 
 const orderData = [
   {
@@ -27,22 +29,39 @@ const orderData = [
 ];
 
 const MyOrderScreen = () => {
+  const [ordersList, setOrdersList] = useState([]);
+
+  const getOrders = async () => {
+    const response = await fetchUserOrders();
+    setOrdersList(response);
+  };
+
+  useEffect(() => {
+    getOrders();
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={orderData}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => {
-          return (
-            <OrderItem
-              totalPrice={item.totalPrice}
-              totalAmount={item.totalAmount}
-              date={item.date}
-            />
-          );
-        }}
-      />
-    </View>
+    <>
+      <HomeHeader />
+      <View style={styles.container}>
+        <FlatList
+          data={ordersList}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => {
+            return (
+              console.log("Order Item is: ", JSON.stringify(item, null, 3)),
+              (
+                <OrderItem
+                  totalPrice={item.totalPrice}
+                  totalAmount={item.totalProductSum}
+                  date={getDateFromFireStoreTimeStampObject(item.createdAt)}
+                />
+              )
+            );
+          }}
+        />
+      </View>
+    </>
   );
 };
 
@@ -51,6 +70,7 @@ export default MyOrderScreen;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    marginTop: vs(20),
     paddingHorizontal: s(12),
     backgroundColor: AppColors.white,
   },

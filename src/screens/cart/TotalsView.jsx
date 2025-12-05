@@ -4,27 +4,29 @@ import { scale as s, vs } from "react-native-size-matters";
 import AppText from "../../components/texts/AppText";
 import { AppColors } from "../../styles/colors";
 import { shippingFee, Taxes } from "../../constant/constants";
+import { useTranslation } from "react-i18next";
 
 const TotalsView = ({ itemPrice, orderTotal }) => {
+  const { t } = useTranslation();
   return (
     <View style={styles.mainTotalView}>
       <View style={styles.row}>
-        <AppText style={styles.textTitle}>Items Price:</AppText>
+        <AppText style={styles.textTitle}>{t("Items_Price")}</AppText>
         <AppText style={styles.textPrice}>${itemPrice}</AppText>
       </View>
       <View style={styles.row}>
-        <AppText style={styles.textTitle}>Taxes:</AppText>
+        <AppText style={styles.textTitle}>{t("Taxes")}</AppText>
         <AppText style={styles.textPrice}>${Taxes}</AppText>
       </View>
       <View style={styles.row}>
-        <AppText style={styles.textTitle}>Shipping Fee:</AppText>
+        <AppText style={styles.textTitle}>{t("Shipping_Fee")}</AppText>
         <AppText style={styles.textPrice}>${shippingFee}</AppText>
       </View>
 
       <View style={styles.separator} />
 
       <View style={styles.row}>
-        <AppText style={styles.textTitle}>Total:</AppText>
+        <AppText style={styles.textTitle}>{t("Total")}</AppText>
         <AppText style={styles.textPrice}>${orderTotal}</AppText>
       </View>
     </View>

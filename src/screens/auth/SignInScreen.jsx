@@ -15,27 +15,32 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../config/firebase";
 import { showMessage } from "react-native-flash-message";
+import { useDispatch } from "react-redux";
+import { setUserData } from "../../store/reducers/UserSlice";
+import { useTranslation } from "react-i18next";
 
 const SignInScreen = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigation = useNavigation();
+  const dispatch = useDispatch();
+
+  const { t } = useTranslation();
 
   const schema = yup.object({
     userEmail: yup
       .string()
-      .email("Email is incorrect")
-      .required("Email is required"),
+      .email(t("Validation_Email_Incorrect"))
+      .required(t("Validation_Email_Required")),
 
     password: yup
       .string()
-      .required("Password is required")
-      .min(8, "Password can not shorter than 8 characters"),
-
+      .required(t("Validation_Password_Required"))
+      .min(8, t("Validation_Password_Min")),
   });
 
   const { control, handleSubmit } = useForm({
-    resolver: yupResolver(schema)
+    resolver: yupResolver(schema),
   });
 
   const navigateToProduct = async (formData) => {
@@ -44,41 +49,62 @@ const SignInScreen = () => {
         auth,
         formData.userEmail,
         formData.password
-      )
-      Alert.alert("Login Successful");
+      );
+      Alert.alert(t("Login_Successful"));
       console.log(userCredential);
-      navigation.navigate("BottomTabs")
+
+      const userObject = {
+        email: userCredential.user.email,
+        uid: userCredential.user.uid,
+      };
+
+      dispatch(setUserData(userObject));
+      navigation.reset({
+        index: 0,
+        routes: [{ name: "BottomTabs" }],
+      });
     } catch (error) {
-      let errorMessage = ""
+      let errorMessage = "";
       if (error.code === "auth/invalid-credential") {
-        errorMessage = "Wrong email or password"
+        errorMessage = t("Error_Wrong_Credentials");
       } else if (error.code === "auth/user-not-found") {
-        errorMessage = "User not found"
+        errorMessage = t("Error_User_Not_Found");
       } else {
-        errorMessage = "An error occured"
+        errorMessage = t("Error_Occurred");
       }
       showMessage({
         type: "danger",
         duration: 3000,
-        message: errorMessage
-      })
+        message: errorMessage,
+      });
     }
-  }
+  };
 
   return (
     <View style={styles.container}>
       <Image source={IMAGES.appLogo} style={styles.logo} />
-      <AppTextInputController control={control} name={"userEmail"} placeholder="Enter Email..." onChangeText={setEmail} />
+      <AppTextInputController
+        control={control}
+        name={"userEmail"}
+        placeholder={t("Placeholder_Email")}
+        onChangeText={setEmail}
+      />
       <AppTextInputController
         control={control}
         name={"password"}
-        placeholder="Password..."
+        placeholder={t("Placeholder_Password")}
         onChangeText={setPassword}
         secureTextEntry
       />
-      <AppText style={styles.appName}>Smart E-Commerce</AppText>
-      <AppButton title="Login" onPress={handleSubmit(navigateToProduct)} />
-      <AppButton title="Sign Up" style={styles.registerButton} textColor={AppColors.black}
+      <AppText style={styles.appName}>{t("App_Name")}</AppText>
+      <AppButton
+        title={t("Sign_In_Button")}
+        onPress={handleSubmit(navigateToProduct)}
+      />
+      <AppButton
+        title={t("Sign_Up_Button")}
+        style={styles.registerButton}
+        textColor={AppColors.black}
         onPress={() => navigation.navigate("SignUp")}
       />
     </View>
@@ -89,7 +115,7 @@ export default SignInScreen;
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingHorizontal: sharedPaddingHorizontal,
   },
   logo: {
@@ -106,5 +132,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginTop: vs(15),
     borderColor: AppColors.primaryColor,
-  }
+  },
 });

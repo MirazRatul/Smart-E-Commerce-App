@@ -8,6 +8,7 @@ const AppTextInputs = ({ value, onChangeText, placeholder, secureTextEntry, keyb
       value={value}
       onChangeText={onChangeText}
       placeholder={placeholder}
+      placeholderTextColor={AppColors.blueGray}
       secureTextEntry={secureTextEntry}
       keyboardType={keyboardType}
       style={[styles.input, style]}
@@ -28,5 +29,6 @@ const styles = StyleSheet.create({
         backgroundColor: AppColors.white,
         width: '100%',
         marginBottom: vs(10),
+        color: AppColors.black,
     }
 });

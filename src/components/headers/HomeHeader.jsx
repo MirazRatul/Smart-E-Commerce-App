@@ -18,11 +18,10 @@ const styles = StyleSheet.create({
         backgroundColor: AppColors.primaryColor,
         justifyContent: 'center',
         alignItems: 'center',
-        paddingBottom: vs(10)
     },
     image: {
-        height: vs(50),
-        width: s(50),
+        height: vs(60),
+        width: s(90),
         tintColor: AppColors.white,
     }
 })

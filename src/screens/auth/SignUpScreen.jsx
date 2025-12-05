@@ -15,6 +15,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../../config/firebase";
 import { showMessage } from "react-native-flash-message";
+import { useTranslation } from "react-i18next";
 
 const SignUpScreen = () => {
   const navigation = useNavigation();
@@ -22,22 +23,24 @@ const SignUpScreen = () => {
   const [password, setPassword] = useState("");
   const [UserName, setUserName] = useState("");
 
+  const {t} = useTranslation()
+
   const schema = yup.object({
     userName: yup
       .string()
-      .required("User name is required")
-      .min(3, "User name must be at least 3 characters")
-      .max(6, "User name can not exceed more than 6 characters"),
+      .required(t("Validation_Username_Required"))
+      .min(3, t("Validation_Username_Min"))
+      .max(6, t("Validation_Username_Max")),
 
     userEmail: yup
       .string()
-      .email("Email is not correct")
-      .required("Email is required"),
+      .email(t("Validation_Email_Incorrect"))
+      .required(t("Validation_Email_Required")),
 
     password: yup
       .string()
-      .required("Password is required")
-      .min(8, "Password must be at least 8 characters")
+      .required(t("Validation_Password_Required"))
+      .min(8, t("Validation_Password_Min"))
   });
 
   const navigateToLogin = async (formData) => {
@@ -47,7 +50,7 @@ const SignUpScreen = () => {
         formData.userEmail,
         formData.password,
       )
-      Alert.alert("Sign up successful")
+      Alert.alert(t("Signup_Successful"))
       console.log(userCredential);
       setTimeout(() => {
         navigation.navigate("Login")
@@ -55,13 +58,13 @@ const SignUpScreen = () => {
     } catch (error) {
       let errorMessage = ""
       if (error.code === "auth/email-already-in-use") {
-        errorMessage = "Email is already in use"
+        errorMessage = t("Error_Email_In_Use")
       } else if (error.code === "auth/invalid-email") {
-        errorMessage = "Email is invalid"
+        errorMessage = t("Error_Invalid_Email")
       } else if (error.code === "auth/weak-password") {
-        errorMessage = "Password is too weak"
+        errorMessage = t("Error_Weak_Password")
       } else {
-        errorMessage = "An unkown error occured"
+        errorMessage = t("Error_Unknown")
       }
       showMessage({
         type: "danger",
@@ -77,21 +80,21 @@ const SignUpScreen = () => {
   return (
     <View style={styles.container}>
       <Image source={IMAGES.appLogo} style={styles.logo} />
-      <AppTextInputController control={control} name={"userName"} placeholder="Username..." onChangeText={setUserName} />
-      <AppTextInputController control={control} name={"userEmail"} placeholder="Enter Email..." onChangeText={setEmail} />
+      <AppTextInputController control={control} name={"userName"} placeholder={t("Placeholder_Username")} onChangeText={setUserName} />
+      <AppTextInputController control={control} name={"userEmail"} placeholder={t("Placeholder_Email")} onChangeText={setEmail} />
       <AppTextInputController
         control={control}
         name={"password"}
-        placeholder="Password..."
+        placeholder={t("Placeholder_Password")}
         onChangeText={setPassword}
         secureTextEntry
       />
-      <AppText style={styles.appName}>Smart E-Commerce</AppText>
-      <AppButton title="Create New Account"
+      <AppText style={styles.appName}>{t("App_Name")}</AppText>
+      <AppButton title={t("Create_Account")}
         onPress={handleSubmit(navigateToLogin)}
       />
       <AppButton
-        title="Go To Login"
+        title={t("Navigate_To_Login")}
         style={styles.signInButton}
         textColor={AppColors.black}
         onPress={() => navigation.navigate("Login")}

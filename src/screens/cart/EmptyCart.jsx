@@ -6,9 +6,11 @@ import AppText from "../../components/texts/AppText";
 import AppButton from "../../components/buttons/AppButton";
 import { useNavigation } from "@react-navigation/native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 
 const EmptyCart = () => {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   return (
     <View style={styles.container}>
       <MaterialCommunityIcons
@@ -18,14 +20,14 @@ const EmptyCart = () => {
         style={styles.icon}
       />
       <AppText variant="bold" style={styles.title}>
-        Your Cart Is Empty
+        {t("Empty_Cart_Title")}
       </AppText>
       <AppText variant="medium" style={styles.subTitle}>
-        Browse our products and find something you like.
+        {t("Empty_Cart_Subtitle")}
       </AppText>
       <AppButton
         style={styles.button}
-        title="Start Shopping"
+        title={t("Start_Shopping")}
         onPress={() => navigation.navigate("home")}
       />
     </View>

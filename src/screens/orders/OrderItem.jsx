@@ -4,19 +4,21 @@ import { commonStyles } from "../../styles/SharedStyles";
 import { moderateScale as ms, s, vs } from "react-native-size-matters";
 import AppText from "../../components/texts/AppText";
 import { AppColors } from "../../styles/colors";
+import { useTranslation } from "react-i18next";
 
 const OrderItem = ({ date, totalAmount, totalPrice }) => {
+  const { t } = useTranslation();
   return (
     <View style={styles.cardContainer}>
-      <AppText style={styles.textHeader}>ORDER DETAILS:</AppText>
+      <AppText style={styles.textHeader}>{t("Order_Details")}</AppText>
       <View style={styles.separator} />
       <View style={styles.priceContainer}>
-        <AppText>Total Price: {totalPrice}</AppText>
+        <AppText>{t("Total_Price")} {totalPrice}</AppText>
         <AppText style={{ color: AppColors.secondaryColor }}>{totalAmount} $</AppText>
       </View>
       <View style={styles.priceContainer}>
-        <AppText>Date: {date}</AppText>
-        <AppText style={{ color: AppColors.secondaryColor }}>{date}</AppText>
+        <AppText>{t("Date")} {date}</AppText>
+        {/* <AppText style={{ color: AppColors.secondaryColor }}>{date}</AppText> */}
       </View>
     </View>
   );
